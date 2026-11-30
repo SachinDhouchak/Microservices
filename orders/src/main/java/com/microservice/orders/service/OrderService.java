@@ -5,6 +5,8 @@ import com.microservice.orders.FeignClient.Inventory.InventoryClientResponse;
 import com.microservice.orders.FeignClient.Payment.PaymentClient;
 import com.microservice.orders.FeignClient.Payment.PaymentClientRequestDto;
 import com.microservice.orders.FeignClient.Payment.PaymentClientResponseDto;
+import com.microservice.orders.Kafka.OrderProducer;
+import com.microservice.orders.dto.OrderCreatedEvent;
 import com.microservice.orders.dto.OrderMapper;
 import com.microservice.orders.dto.OrderRequestDto;
 import com.microservice.orders.dto.OrderResponseDto;
@@ -16,20 +18,17 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.resilience.annotation.Retryable;
+//import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 
 @Service
 public class OrderService {
 
-    @Autowired
-    private OrderRepository orderRepository;
+    @Autowired private OrderRepository orderRepository;
+    @Autowired private InventoryClient inventoryClient;
+    @Autowired private PaymentClient paymentClient;
+    @Autowired private OrderProducer orderProducer;
 
-    @Autowired
-    private InventoryClient inventoryClient;
-
-    @Autowired
-    private PaymentClient paymentClient;
 
 
 
@@ -55,44 +54,26 @@ public class OrderService {
     // create order
     public Order createOrder(OrderRequestDto orderRequestDto) {
 
-        // call to inventory service to reserved the quantity of product
-       Integer isInventorySucceed =  inventoryClient.reservedStock(orderRequestDto.getProductId(), orderRequestDto.getQuantity());
-
-       if(isInventorySucceed == 0) {
-           throw new RuntimeException("Product is not reserved");
-       }
-
-       // call Payment
-       PaymentClientRequestDto paymentClientRequestDto = new PaymentClientRequestDto();
-         paymentClientRequestDto.setOrderId(17L);
-         paymentClientRequestDto.setAmount(orderRequestDto.getTotalAmount());
-         paymentClientRequestDto.setPaymentMethod("UPI");
-         paymentClientRequestDto.setPaymentStatus("SUCCESS");
-         paymentClientRequestDto.setTransactionId("TXN1002");
-         paymentClientRequestDto.setPaymentDate(LocalDateTime.now());
-
-        System.out.println("Calling Payment service");
-
-
-        try {
-            PaymentClientResponseDto paymentClientResponseDto =  paymentClient.createPayment(paymentClientRequestDto);
-        } catch (RuntimeException e) {
-            inventoryClient.restoreStock(orderRequestDto.getProductId(), orderRequestDto.getQuantity());
-            throw new RuntimeException("Something went wrong while creating order");
-        }
-
        Order order = new Order();
        order.setCustomerName(orderRequestDto.getCustomerName());
        order.setProductId(orderRequestDto.getProductId());
        order.setQuantity(orderRequestDto.getQuantity());
        order.setTotalAmount(orderRequestDto.getTotalAmount());
-       order.setOrderStatus("SUCCESS");
+       order.setOrderStatus("PENDING");
        order.setOrderDate(LocalDateTime.now());
 
        try {
-           return orderRepository.save(order);
+           Order savedOrder = orderRepository.save(order);
+
+           // after creating order immediately call event for inventory service
+           OrderCreatedEvent orderCreatedEvent = new OrderCreatedEvent(savedOrder.getOrderId(), savedOrder.getProductId(), savedOrder.getQuantity(),
+                                                                       savedOrder.getTotalAmount(), orderRequestDto.getPaymentMethod()
+                                                                      );
+           orderProducer.sendOrderEvent(orderCreatedEvent);
+
+           return savedOrder;
+
        } catch (RuntimeException e) {
-           inventoryClient.restoreStock(orderRequestDto.getProductId(), orderRequestDto.getQuantity());
            throw new RuntimeException("Something went wrong while creating order");
        }
     }

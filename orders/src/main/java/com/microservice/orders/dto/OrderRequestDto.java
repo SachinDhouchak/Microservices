@@ -30,4 +30,6 @@ public class OrderRequestDto {
 
     private LocalDateTime orderDate;
 
+    private String paymentMethod;
+
 }
