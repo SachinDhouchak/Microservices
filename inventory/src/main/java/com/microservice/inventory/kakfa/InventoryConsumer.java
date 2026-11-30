@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
-import com.microservice.inventory.dto.InventoryResponseEvent;
-import com.microservice.inventory.dto.OrderCreatedEvent;
+import com.microservice.common.events.InventoryResponseEvent;
+import com.microservice.common.events.OrderCreatedEvent;
 import com.microservice.inventory.entity.Inventory;
 import com.microservice.inventory.repository.InventoryRepository;
 

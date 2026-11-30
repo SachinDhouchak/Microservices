@@ -6,9 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
-import com.microservice.orders.dto.InventoryResponseEvent;
-import com.microservice.orders.dto.PaymentRequestEvent;
-import com.microservice.orders.dto.PaymentResponseEvent;
+import com.microservice.common.events.InventoryResponseEvent;
+import com.microservice.common.events.PaymentRequestEvent;
+import com.microservice.common.events.PaymentResponseEvent;
 import com.microservice.orders.entity.Order;
 import com.microservice.orders.repository.OrderRepository;
 

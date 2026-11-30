@@ -7,8 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
-import com.microservice.payment.dto.PaymentRequestEvent;
-import com.microservice.payment.dto.PaymentResponseEvent;
+import com.microservice.common.events.PaymentRequestEvent;
+import com.microservice.common.events.PaymentResponseEvent;
 import com.microservice.payment.entity.Payment;
 import com.microservice.payment.repository.PaymentRepository;
 

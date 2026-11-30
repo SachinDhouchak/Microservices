@@ -5,8 +5,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
-import com.microservice.orders.dto.OrderCreatedEvent;
-import com.microservice.orders.dto.PaymentRequestEvent;
+import com.microservice.common.events.OrderCreatedEvent;
+import com.microservice.common.events.PaymentRequestEvent;
 
 /*  This class is responsible for sending messages from Order Service to Kafka. */
 @Service

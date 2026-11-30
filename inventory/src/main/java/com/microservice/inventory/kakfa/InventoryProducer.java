@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
-import com.microservice.inventory.dto.InventoryResponseEvent;
+import com.microservice.common.events.InventoryResponseEvent;
 
 @Service
 @RequiredArgsConstructor
