@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.microservice.payment.dto.PaymentRequestDto;
 import com.microservice.payment.entity.Payment;
 import com.microservice.payment.service.PaymentService;
@@ -33,7 +34,7 @@ public class PaymentController {
     }
 
     @PostMapping
-    public Payment createPayment(@RequestBody PaymentRequestDto paymentRequestDto) {
+    public Payment createPayment(@RequestBody PaymentRequestDto paymentRequestDto) throws JsonProcessingException {
         return paymentService.createPayment(paymentRequestDto);
     }
 

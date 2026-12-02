@@ -33,9 +33,7 @@ public class InventoryConsumer {
 
             if(inventory.getQuantityAvailable() >= event.quantity()) {
                 available = true;
-
                 inventory.setQuantityAvailable(inventory.getQuantityAvailable() - event.quantity());
-
                 inventoryRepository.save(inventory);
             }
         }
