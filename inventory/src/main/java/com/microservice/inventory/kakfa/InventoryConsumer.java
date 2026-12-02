@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import com.microservice.common.events.InventoryResponseEvent;
 import com.microservice.common.events.OrderCreatedEvent;
+import com.microservice.common.events.PaymentRequestEvent;
 import com.microservice.inventory.entity.Inventory;
 import com.microservice.inventory.repository.InventoryRepository;
 
@@ -39,11 +40,10 @@ public class InventoryConsumer {
             }
         }
 
-        InventoryResponseEvent inventoryResponseEvent
-                = new InventoryResponseEvent(event.orderId(), event.productId(), available, event.amount(),
-                                             event.paymentMethod());
+        PaymentRequestEvent paymentRequestEvent
+                = new PaymentRequestEvent(event.orderId(), event.amount(), event.paymentMethod() );
 
-        inventoryProducer.sendInventoryResponse(inventoryResponseEvent);
+        inventoryProducer.sendPaymentEvent(paymentRequestEvent);
 
     }
 

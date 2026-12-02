@@ -6,7 +6,7 @@ import com.microservice.orders.FeignClient.Payment.PaymentClient;
 import com.microservice.orders.FeignClient.Payment.PaymentClientRequestDto;
 import com.microservice.orders.FeignClient.Payment.PaymentClientResponseDto;
 import com.microservice.orders.Kafka.OrderProducer;
-import com.microservice.orders.dto.OrderCreatedEvent;
+import com.microservice.common.events.OrderCreatedEvent;
 import com.microservice.orders.dto.OrderMapper;
 import com.microservice.orders.dto.OrderRequestDto;
 import com.microservice.orders.dto.OrderResponseDto;

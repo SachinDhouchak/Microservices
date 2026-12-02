@@ -19,8 +19,6 @@ public class OrderProducer {
         kafkaTemplate.send("order-topic", event);
     }
 
-    public void sendPaymentEvent(PaymentRequestEvent event) {
-        kafkaTemplate.send("payment-topic", event);
-    }
+
 
 }

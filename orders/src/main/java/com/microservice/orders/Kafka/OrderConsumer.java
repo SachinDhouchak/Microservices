@@ -18,30 +18,6 @@ public class OrderConsumer {
     @Autowired OrderRepository orderRepository;
     @Autowired OrderProducer orderProducer;
 
-    @KafkaListener(topics = "inventory-response-topic", groupId = "order-group")
-    public void consume(InventoryResponseEvent event) {
-
-        Optional<Order> orderOpt = orderRepository.findById(event.orderId());
-
-        if(orderOpt.isPresent()) {
-            Order order = orderOpt.get();
-
-            if(event.available()) {
-                PaymentRequestEvent paymentRequestEvent =
-                        new PaymentRequestEvent(event.orderId(), event.amount(), event.paymentMethod());
-
-                orderProducer.sendPaymentEvent(paymentRequestEvent);
-
-            } else {
-                order.setOrderStatus("FAILED");
-            }
-
-            orderRepository.save(order);
-        }
-
-
-    }
-
 
     @KafkaListener(topics = "payment-response-topic", groupId = "payment-group")
     public void paymentConsume(PaymentResponseEvent event) {
@@ -58,6 +34,10 @@ public class OrderConsumer {
             }
 
             orderRepository.save(order);
+            System.out.println(order);
+            System.out.println("");
+
+
         }
 
     }

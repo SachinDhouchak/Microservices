@@ -6,6 +6,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import com.microservice.common.events.InventoryResponseEvent;
+import com.microservice.common.events.PaymentRequestEvent;
 
 @Service
 @RequiredArgsConstructor
@@ -13,8 +14,8 @@ public class InventoryProducer {
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
-    public void sendInventoryResponse(InventoryResponseEvent response) {
-        kafkaTemplate.send("inventory-response-topic", response);
+    public void sendPaymentEvent(PaymentRequestEvent event) {
+        kafkaTemplate.send("payment-topic", event);
     }
 
 
