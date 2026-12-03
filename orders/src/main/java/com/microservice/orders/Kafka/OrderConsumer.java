@@ -16,10 +16,9 @@ import com.microservice.orders.repository.OrderRepository;
 public class OrderConsumer {
 
     @Autowired OrderRepository orderRepository;
-    @Autowired OrderProducer orderProducer;
 
 
-    @KafkaListener(topics = "payment-response-topic", groupId = "payment-group")
+    @KafkaListener(topics = "payment-response-topic", groupId = "order-group")
     public void paymentConsume(PaymentResponseEvent event) {
 
         Optional<Order> orderOpt = orderRepository.findById(event.OrderId());

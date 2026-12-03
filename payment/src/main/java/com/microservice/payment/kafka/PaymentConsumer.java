@@ -17,7 +17,6 @@ import com.microservice.payment.service.PaymentService;
 @Component
 public class PaymentConsumer {
 
-    @Autowired private PaymentRepository paymentRepository;
     @Autowired private PaymentService paymentService;
 
     @KafkaListener(topics = "payment-topic", groupId = "payment-group")
