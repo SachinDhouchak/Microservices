@@ -6,8 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
-import com.microservice.common.events.InventoryResponseEvent;
-import com.microservice.common.events.PaymentRequestEvent;
 import com.microservice.common.events.PaymentResponseEvent;
 import com.microservice.orders.entity.Order;
 import com.microservice.orders.repository.OrderRepository;
@@ -15,30 +13,31 @@ import com.microservice.orders.repository.OrderRepository;
 @Component
 public class OrderConsumer {
 
-    @Autowired OrderRepository orderRepository;
-
+    @Autowired
+    OrderRepository orderRepository;
 
     @KafkaListener(topics = "payment-response-topic", groupId = "order-group")
     public void paymentConsume(PaymentResponseEvent event) {
 
-        Optional<Order> orderOpt = orderRepository.findById(event.OrderId());
+        Optional<Order> orderOpt = null;
 
-        if(orderOpt.isPresent()) {
-            Order order = orderOpt.get();
+        if ("SUCCESS".equals(event.paymentStatus())) {
+            orderOpt = orderRepository.findById(event.OrderId());
 
-            if(event.paymentStatus().equals("SUCCESS")) {
+            if (orderOpt.isPresent()) {
+                Order order = orderOpt.get();
                 order.setOrderStatus("SUCCESS");
-            } else {
-                order.setOrderStatus("PAYMENT_FAILED");
+                orderRepository.save(order);
             }
-
-            orderRepository.save(order);
-            System.out.println(order);
-            System.out.println("");
-
-
+        } else {
+            orderOpt = orderRepository.findById(event.OrderId());
+            if (orderOpt.isPresent()) {
+                Order order = orderOpt.get();
+                order.setOrderStatus("FAILED");
+                orderRepository.save(order);
+            }
         }
-
     }
 
 }
+

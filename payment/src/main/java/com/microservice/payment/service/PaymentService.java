@@ -42,7 +42,6 @@ public class PaymentService {
         }
     }
 
-
     // create payment
     public Payment createPayment(PaymentRequestDto dto) throws JsonProcessingException {
 
@@ -71,16 +70,17 @@ public class PaymentService {
         Payment savedPayment = paymentRepository.save(payment);
 
         PaymentResponseEvent paymentResponseEvent =
-                new PaymentResponseEvent(savedPayment.getPaymentId(), savedPayment.getOrderId(),
+                new PaymentResponseEvent(savedPayment.getPaymentId(), event.quantity() ,savedPayment.getOrderId(),
+                                         event.productId(),
                                          savedPayment.getAmount(), savedPayment.getPaymentMethod(),
                                          savedPayment.getPaymentStatus(), savedPayment.getTransactionId(), savedPayment.getPaymentDate());
 
 
         OutboxEvent outboxEvent = new OutboxEvent();
         outboxEvent.setAggregateId(savedPayment.getOrderId().toString());
-        outboxEvent.setEventType("PAYMENT_SUCCESS");
+        outboxEvent.setEventType("PAYMENT_EVENT");
         outboxEvent.setPayload(objectMapper.writeValueAsString(paymentResponseEvent));
-        outboxEvent.setStatus("PENDING");
+        outboxEvent.setStatus("SUCCESS");
         outboxEvent.setCreatedAt(LocalDateTime.now());
         outboxEventRepository.save(outboxEvent);
 

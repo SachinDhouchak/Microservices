@@ -30,8 +30,6 @@ public class OutboxPublisher {
 
         List<OutboxEvent> events = outboxEventRepository.findByStatus("PENDING");
 
-        System.out.println("Found events: " + events.size());
-
         for (OutboxEvent event : events) {
             try {
                 PaymentResponseEvent paymentResponseEvent =

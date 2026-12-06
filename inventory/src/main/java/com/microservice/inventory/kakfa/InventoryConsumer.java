@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import com.microservice.common.events.InventoryResponseEvent;
 import com.microservice.common.events.OrderCreatedEvent;
 import com.microservice.common.events.PaymentRequestEvent;
+import com.microservice.common.events.PaymentResponseEvent;
 import com.microservice.inventory.entity.Inventory;
 import com.microservice.inventory.repository.InventoryRepository;
 
@@ -22,7 +23,7 @@ public class InventoryConsumer {
 
 
     @KafkaListener(topics = "order-topic", groupId = "inventory-group")
-    public void consume(OrderCreatedEvent event) {
+    public void consumeCratedOrder(OrderCreatedEvent event) {
 
         Optional<Inventory> inventoryOpt =  inventoryRepository.findById(event.productId());
 
@@ -39,10 +40,20 @@ public class InventoryConsumer {
         }
 
         PaymentRequestEvent paymentRequestEvent
-                = new PaymentRequestEvent(event.orderId(), event.amount(), event.paymentMethod() );
+                = new PaymentRequestEvent(event.orderId(), event.productId(), event.quantity(), event.amount(), event.paymentMethod() );
 
         inventoryProducer.sendPaymentEvent(paymentRequestEvent);
 
+    }
+
+
+    @KafkaListener(topics = "payment-response-topic", groupId = "inventory-group-v3")
+    public void consumePaymentFailed(PaymentResponseEvent paymentResponseEvent) {
+
+        if(!"SUCCESS".equals(paymentResponseEvent.paymentStatus())) {
+            System.out.println("Restore Store process is going on");
+            inventoryRepository.restoreStock(paymentResponseEvent.productId(), paymentResponseEvent.quantity());
+        }
     }
 
 }
